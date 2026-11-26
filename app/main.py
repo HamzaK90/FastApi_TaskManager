@@ -4,6 +4,10 @@ from fastapi.responses import JSONResponse
 from app.exceptions import EmailAlreadyExistsError, TaskNotFoundError, UserNotFoundError
 from app.routers.users import router as users_router
 from app.routers.routes import router as tasks_router
+from app.logging_config import setup_logging
+from app.query_counter import log_query_count
+
+setup_logging()
 
 app = FastAPI(
     title="Task Management API",
@@ -11,6 +15,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.middleware("http")(log_query_count)
 app.include_router(tasks_router)
 app.include_router(users_router)
 
