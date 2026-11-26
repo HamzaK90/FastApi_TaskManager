@@ -1,19 +1,19 @@
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import NullPool, create_engine, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import settings
 from app.database import get_db
 from app.main import app
 
-test_engine = create_engine(settings.test_database_url)
-TestSessionLocal = sessionmaker(bind=test_engine, autoflush=False, expire_on_commit=False)
-
+test_engine = create_async_engine(settings.test_database_url, poolclass=NullPool)
+TestSessionLocal = async_sessionmaker(bind=test_engine, autoflush=False, expire_on_commit=False)
+cleanup_engine = create_engine(settings.test_database_url.replace("+aiomysql", "+pymysql"))
 
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database() -> Iterator[None]:
@@ -26,8 +26,8 @@ def migrated_database() -> Iterator[None]:
 
 @pytest.fixture
 def client() -> Iterator[TestClient]:
-    def get_test_db() -> Iterator[Session]:
-        with TestSessionLocal() as session:
+    async def get_test_db() -> AsyncIterator[AsyncSession]:
+        async with TestSessionLocal() as session:
             yield session
 
     app.dependency_overrides[get_db] = get_test_db
@@ -35,7 +35,7 @@ def client() -> Iterator[TestClient]:
         yield test_client
     app.dependency_overrides.clear()
 
-    with test_engine.begin() as connection:
+    with cleanup_engine.begin() as connection:
         connection.execute(text("delete from task_tags"))
         connection.execute(text("delete from tasks"))
         connection.execute(text("delete from tags"))
