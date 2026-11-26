@@ -1,10 +1,11 @@
 from typing import Literal, Self
 
-from sqlalchemy import ColumnElement, Select, func, or_, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy import ColumnElement, Row, Select, case, func, or_, select
 
 from app.models.tag import Tag
 from app.models.task import Task
+
+TaskSummaryRow = Row[tuple[int, str, str]]
 
 
 class TaskQueryBuilder:
@@ -38,13 +39,9 @@ class TaskQueryBuilder:
         self._offset = offset
         return self
 
-    def build(self) -> Select[tuple[Task]]:
-        query = (
-            select(Task)
-            .where(*self._conditions)
-            .options(selectinload(Task.tags))
-            .order_by(Task.id)
-        )
+    def build(self) -> Select[tuple[int, str, str]]:
+        status = case((Task.completed, "completed"), else_="pending").label("status")
+        query = select(Task.id, Task.title, status).where(*self._conditions).order_by(Task.id)
         if self._limit is not None:
             query = query.limit(self._limit).offset(self._offset)
         return query

@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 from app.schemas.tag import TagName, TagResponse
+from datetime import datetime
 
 
 class TaskCreate(BaseModel):
@@ -25,13 +26,22 @@ class TaskResponse(BaseModel):
     id: int
     title: str
     description: str
-    completed: bool 
+    completed: bool
     user_id: int
+    created_at: datetime
     tags: list[TagResponse]
 
 
+class TaskSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    status: Literal["pending", "completed"]
+
+
 class TaskPage(BaseModel):
-    items: list[TaskResponse]
+    items: list[TaskSummary]
     total: int
     limit: int
     offset: int

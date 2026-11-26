@@ -5,7 +5,7 @@ from app.storage.task_storage import TaskStorage
 from app.storage.user_storage import UserStorage
 from app.schemas.tag import TagsAdd
 from app.storage.tag_storage import TagStorage
-from app.storage.task_query_builder import TaskQueryBuilder
+from app.storage.task_query_builder import TaskQueryBuilder, TaskSummaryRow
 
 
 class TaskService:
@@ -25,7 +25,7 @@ class TaskService:
         )
         return await self._storage.add(task)
     
-    async def list_tasks(self, filters: TaskFilters) -> tuple[list[Task], int]:
+    async def list_tasks(self, filters: TaskFilters) -> tuple[list[TaskSummaryRow], int]:
         builder = (
             TaskQueryBuilder()
             .with_status(filters.status)
