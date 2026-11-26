@@ -24,17 +24,19 @@ class TaskService:
             tags=await self._tag_storage.get_or_build(data.tags),
         )
         return await self._storage.add(task)
-
-    async def list_tasks(self, filters: TaskFilters) -> list[Task]:
-        query = (
+    
+    async def list_tasks(self, filters: TaskFilters) -> tuple[list[Task], int]:
+        builder = (
             TaskQueryBuilder()
             .with_status(filters.status)
             .with_tag(filters.tag)
             .with_search(filters.search)
-            .build()
+            .paginate(filters.limit, filters.offset)
         )
-        return await self._storage.find(query)
-
+        tasks = await self._storage.find(builder.build())
+        total = await self._storage.count(builder.build_count())
+        return tasks, total
+    
     async def get_task(self, task_id: int) -> Task:
         task = await self._storage.get(task_id)
         if task is None:

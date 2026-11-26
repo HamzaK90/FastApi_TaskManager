@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query, status
 
 from app.dependencies.task_dependencies import TaskServiceDep
 from app.models.task import Task
-from app.schemas.task import TaskCreate, TaskFilters, TaskResponse, TaskUpdate
+from app.schemas.task import TaskCreate, TaskFilters, TaskResponse, TaskUpdate, TaskPage
 from app.schemas.tag import TagsAdd
 
 
@@ -19,10 +19,10 @@ async def create_task(data: TaskCreate, service: TaskServiceDep) -> Task:
     return await service.create_task(data)
 
 
-@router.get("", response_model=list[TaskResponse])
-async def list_tasks(filters: Annotated[TaskFilters, Query()], service: TaskServiceDep) -> list[Task]:
-    return await service.list_tasks(filters)
-
+@router.get("", response_model=TaskPage)
+async def list_tasks(filters: Annotated[TaskFilters, Query()], service: TaskServiceDep) -> dict[str, object]:
+    tasks, total = await service.list_tasks(filters)
+    return {"items": tasks, "total": total, "limit": filters.limit, "offset": filters.offset}
 
 @router.get("/{task_id}", response_model=TaskResponse, responses=TASK_NOT_FOUND)
 async def get_task(task_id: int, service: TaskServiceDep) -> Task:
