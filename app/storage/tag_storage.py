@@ -1,17 +1,17 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.tag import Tag
 
 
 class TagStorage:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    def get_or_build(self, names: list[str]) -> list[Tag]:
+    async def get_or_build(self, names: list[str]) -> list[Tag]:
         unique_names = list(dict.fromkeys(names))
-        existing = {
-            tag.name: tag
-            for tag in self._session.scalars(select(Tag).where(Tag.name.in_(unique_names)))
-        }
+        if not unique_names:
+            return []
+        result = await self._session.scalars(select(Tag).where(Tag.name.in_(unique_names)))
+        existing = {tag.name: tag for tag in result}
         return [existing.get(name) or Tag(name=name) for name in unique_names]

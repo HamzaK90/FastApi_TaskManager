@@ -1,28 +1,29 @@
 from sqlalchemy import Select
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.task import Task
 
 
 class TaskStorage:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    def add(self, task: Task) -> Task:
+    async def add(self, task: Task) -> Task:
         self._session.add(task)
-        self._session.commit()
+        await self._session.commit()
         return task
 
-    def get(self, task_id: int) -> Task | None:
-        return self._session.get(Task, task_id)
+    async def get(self, task_id: int) -> Task | None:
+        return await self._session.get(Task, task_id, options=[selectinload(Task.tags)])
 
-    def find(self, query: Select[tuple[Task]]) -> list[Task]:
-        return list(self._session.scalars(query))
-    
-    def save(self, task: Task) -> Task:
-        self._session.commit()
+    async def find(self, query: Select[tuple[Task]]) -> list[Task]:
+        return list(await self._session.scalars(query))
+
+    async def save(self, task: Task) -> Task:
+        await self._session.commit()
         return task
 
-    def delete(self, task: Task) -> None:
-        self._session.delete(task)
-        self._session.commit()
+    async def delete(self, task: Task) -> None:
+        await self._session.delete(task)
+        await self._session.commit()
