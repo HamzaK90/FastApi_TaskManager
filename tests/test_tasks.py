@@ -53,7 +53,7 @@ def test_list_tasks_is_empty_at_start(client: TestClient) -> None:
     response = client.get("/tasks")
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json()["items"] == []
 
 
 def test_list_tasks_in_creation_order(client: TestClient, user_id: int) -> None:
@@ -63,8 +63,7 @@ def test_list_tasks_in_creation_order(client: TestClient, user_id: int) -> None:
     response = client.get("/tasks")
 
     assert response.status_code == 200
-    assert [task["title"] for task in response.json()] == ["First", "Second"]
-
+    assert [task["title"] for task in response.json()["items"]] == ["First", "Second"]
 
 def test_get_task(client: TestClient, user_id: int) -> None:
     created = create_task(client, user_id, title="Report", description="Q3 numbers")

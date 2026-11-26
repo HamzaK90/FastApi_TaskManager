@@ -10,14 +10,14 @@ def create_tasks(client: TestClient, user_id: int, amount: int) -> None:
         client.post("/tasks", json={"title": f"Task {number}", "user_id": user_id, "tags": ["work", f"tag{number}"]})
 
 
-def test_list_tasks_uses_two_queries_however_many_tasks(client: TestClient, user_id: int) -> None:
+def test_list_tasks_uses_three_queries_however_many_tasks(client: TestClient, user_id: int) -> None:
     create_tasks(client, user_id, 2)
     few = query_count(client.get("/tasks"))
 
     create_tasks(client, user_id, 8)
     many = query_count(client.get("/tasks"))
 
-    assert few == many == 2
+    assert few == many == 3
 
 
 def test_get_task_uses_two_queries(client: TestClient, user_id: int) -> None:

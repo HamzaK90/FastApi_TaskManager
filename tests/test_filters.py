@@ -19,7 +19,7 @@ def tasks(client: TestClient, user_id: int) -> None:
 def titles(client: TestClient, query: str) -> list[str]:
     response = client.get(f"/tasks{query}")
     assert response.status_code == 200
-    return [task["title"] for task in response.json()]
+    return [task["title"] for task in response.json()["items"]]
 
 
 def test_no_filters_returns_all_tasks(client: TestClient, tasks: None) -> None:
