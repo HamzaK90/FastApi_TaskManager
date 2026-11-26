@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     database_url: str
     test_database_url: str
+    log_sql: bool = True
 
 
 settings = Settings()
