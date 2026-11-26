@@ -20,6 +20,9 @@ class TaskStorage:
     async def find(self, query: Select[tuple[Task]]) -> list[Task]:
         return list(await self._session.scalars(query))
 
+    async def count(self, query: Select[tuple[int]]) -> int:
+        return await self._session.scalar(query) or 0
+    
     async def save(self, task: Task) -> Task:
         await self._session.commit()
         return task

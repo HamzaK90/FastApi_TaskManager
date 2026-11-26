@@ -29,9 +29,19 @@ class TaskResponse(BaseModel):
     user_id: int
     tags: list[TagResponse]
 
+
+class TaskPage(BaseModel):
+    items: list[TaskResponse]
+    total: int
+    limit: int
+    offset: int
+
+
 class TaskFilters(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     status: Literal["pending", "completed"] | None = None
     tag: TagName | None = None
     search: str | None = Field(default=None, min_length=1, max_length=100)
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
