@@ -14,18 +14,18 @@ class TaskService:
         self._user_storage = user_storage
         self._tag_storage = tag_storage
 
-    def create_task(self, data: TaskCreate) -> Task:
-        if self._user_storage.get(data.user_id) is None:
+    async def create_task(self, data: TaskCreate) -> Task:
+        if await self._user_storage.get(data.user_id) is None:
             raise UserNotFoundError(data.user_id)
         task = Task(
             user_id=data.user_id,
             title=data.title,
             description=data.description,
-            tags=self._tag_storage.get_or_build(data.tags),
+            tags=await self._tag_storage.get_or_build(data.tags),
         )
-        return self._storage.add(task)
+        return await self._storage.add(task)
 
-    def list_tasks(self, filters: TaskFilters) -> list[Task]:
+    async def list_tasks(self, filters: TaskFilters) -> list[Task]:
         query = (
             TaskQueryBuilder()
             .with_status(filters.status)
@@ -33,27 +33,27 @@ class TaskService:
             .with_search(filters.search)
             .build()
         )
-        return self._storage.find(query)
+        return await self._storage.find(query)
 
-    def get_task(self, task_id: int) -> Task:
-        task = self._storage.get(task_id)
+    async def get_task(self, task_id: int) -> Task:
+        task = await self._storage.get(task_id)
         if task is None:
             raise TaskNotFoundError(task_id)
         return task
 
-    def update_task(self, task_id: int, data: TaskUpdate) -> Task:
-        task = self.get_task(task_id)
+    async def update_task(self, task_id: int, data: TaskUpdate) -> Task:
+        task = await self.get_task(task_id)
         for field, value in data.model_dump(exclude_unset=True).items():
             setattr(task, field, value)
-        return self._storage.save(task)
+        return await self._storage.save(task)
 
-    def delete_task(self, task_id: int) -> None:
-        task = self.get_task(task_id)
-        self._storage.delete(task)
+    async def delete_task(self, task_id: int) -> None:
+        task = await self.get_task(task_id)
+        await self._storage.delete(task)
 
-    def add_tags(self, task_id: int, data: TagsAdd) -> Task:
-        task = self.get_task(task_id)
-        for tag in self._tag_storage.get_or_build(data.tags):
+    async def add_tags(self, task_id: int, data: TagsAdd) -> Task:
+        task = await self.get_task(task_id)
+        for tag in await self._tag_storage.get_or_build(data.tags):
             if tag not in task.tags:
                 task.tags.append(tag)
-        return self._storage.save(task)
+        return await self._storage.save(task)
