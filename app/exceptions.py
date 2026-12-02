@@ -13,4 +13,3 @@ class EmailAlreadyExistsError(Exception):
     def __init__(self, email: str) -> None:
         super().__init__(f"A user with email {email} already exists.")
         self.email = email
-        
