@@ -1,22 +1,13 @@
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.task import Task
 from app.models.user import User
+from app.storage.base_storage import Storage
 
 
-class UserStorage:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
-    async def add(self, user: User) -> User:
-        self._session.add(user)
-        await self._session.commit()
-        return user
-
-    async def get(self, user_id: int) -> User | None:
-        return await self._session.get(User, user_id)
+class UserStorage(Storage[User]):
+    model = User
 
     async def get_by_email(self, email: str) -> User | None:
         return await self._session.scalar(select(User).where(User.email == email))

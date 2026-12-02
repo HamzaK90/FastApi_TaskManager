@@ -1,12 +1,11 @@
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.tag import Tag
+from app.storage.base_storage import Storage
 
 
-class TagStorage:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
+class TagStorage(Storage[Tag]):
+    model = Tag
 
     async def get_or_build(self, names: list[str]) -> list[Tag]:
         unique_names = list(dict.fromkeys(names))
